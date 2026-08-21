@@ -84,7 +84,9 @@ const SpaceLoader = ({ onComplete, duration = 3000 }: SpaceLoaderProps) => {
 									<Image
 										src="/ship.png"
 										alt="Loading star"
-										className="w-50 h-70 mx-auto rotate-90"
+										width={200}
+										height={200}
+										className="mx-auto rotate-90"
 									/>
 								</div>
 

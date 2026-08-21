@@ -22,6 +22,27 @@ export interface RecruitmentApplicationDoc {
   updatedAt: Timestamp;
 }
 
+// Firestore failures here are almost always configuration rather than bad input,
+// so say which one it is instead of a blanket "try again" the candidate can't act on.
+function describeFirestoreError(error: unknown, action: string): string {
+  const code = (error as { code?: string })?.code;
+  const message = error instanceof Error ? error.message : '';
+
+  if (!process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || message.includes('projects/undefined')) {
+    return 'Applications are not configured yet. Please contact the GDG team.';
+  }
+
+  if (code === 'permission-denied') {
+    return 'Applications are temporarily closed. Please contact the GDG team.';
+  }
+
+  if (code === 'unavailable' || message.includes('Cloud Firestore API has not been used')) {
+    return 'Service is currently unavailable. Please try again in a few minutes.';
+  }
+
+  return `Failed to ${action}. Please try again.`;
+}
+
 function buildApplicationId(year: number, domainCode: string, sequence: number): string {
   const yy = String(year % 100).padStart(2, '0');
   const seq = String(sequence).padStart(4, '0');
@@ -65,7 +86,7 @@ export async function createApplication(input: ValidatedApplication) {
     return { success: true as const, applicationId };
   } catch (error) {
     console.error('Error creating recruitment application:', error);
-    return { success: false as const, error: 'Failed to submit application. Please try again.' };
+    return { success: false as const, error: describeFirestoreError(error, 'submit application') };
   }
 }
 
@@ -106,6 +127,6 @@ export async function getApplicationById(applicationId: string) {
     return { success: true as const, application: view };
   } catch (error) {
     console.error('Error fetching recruitment application:', error);
-    return { success: false as const, error: 'Failed to fetch application. Please try again.' };
+    return { success: false as const, error: describeFirestoreError(error, 'fetch application') };
   }
 }

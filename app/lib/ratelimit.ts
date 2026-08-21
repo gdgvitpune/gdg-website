@@ -10,7 +10,11 @@ interface RateLimitRecord {
   resetTime: number;
 }
 
-export async function checkRateLimit(key: string): Promise<{ allowed: boolean; remaining: number; resetTime: number }> {
+export async function checkRateLimit(
+  key: string,
+  maxRequests: number = MAX_REQUESTS,
+  windowMs: number = RATE_LIMIT_WINDOW
+): Promise<{ allowed: boolean; remaining: number; resetTime: number }> {
   const now = Date.now();
   const rateLimitRef = doc(db, 'rate_limits', key);
 
@@ -22,13 +26,13 @@ export async function checkRateLimit(key: string): Promise<{ allowed: boolean; r
       if (!current || now > current.resetTime) {
         const newRecord = {
           count: 1,
-          resetTime: now + RATE_LIMIT_WINDOW,
+          resetTime: now + windowMs,
         };
         transaction.set(rateLimitRef, newRecord);
-        return { allowed: true, remaining: MAX_REQUESTS - 1, resetTime: newRecord.resetTime };
+        return { allowed: true, remaining: maxRequests - 1, resetTime: newRecord.resetTime };
       }
 
-      if (current.count >= MAX_REQUESTS) {
+      if (current.count >= maxRequests) {
         return {
           allowed: false,
           remaining: 0,
@@ -44,12 +48,12 @@ export async function checkRateLimit(key: string): Promise<{ allowed: boolean; r
 
       return {
         allowed: true,
-        remaining: MAX_REQUESTS - updatedRecord.count,
+        remaining: maxRequests - updatedRecord.count,
         resetTime: updatedRecord.resetTime,
       };
     });
   } catch (error) {
     console.error('Rate limit check error:', error);
-    return { allowed: true, remaining: MAX_REQUESTS - 1, resetTime: now + RATE_LIMIT_WINDOW };
+    return { allowed: true, remaining: maxRequests - 1, resetTime: now + windowMs };
   }
 }

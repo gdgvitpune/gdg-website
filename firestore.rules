@@ -1,0 +1,45 @@
+rules_version = '2';
+
+// These rules must be published in the Firebase console (or via the Firebase CLI)
+// for the Recruitment Hub to work. They are kept here so the security model is
+// reviewable alongside the code.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Candidates fetch their own application by its exact ID (e.g. GDG26-WEB-0042).
+    // `get` is allowed but `list` is denied, so the collection cannot be enumerated
+    // and an application is only readable by someone who already knows its ID.
+    match /recruitment_applications/{applicationId} {
+      allow get: if true;
+      allow list: if false;
+
+      allow create: if request.resource.data.status == 'submitted'
+                    && request.resource.data.keys().hasAll([
+                         'domainCode', 'primaryDomain', 'secondaryDomain', 'basicInfo',
+                         'domainData', 'task', 'status', 'statusHistory', 'interview',
+                         'createdAt', 'updatedAt'
+                       ])
+                    && request.resource.data.statusHistory.size() == 1;
+
+      // Status changes belong to the admin dashboard, which will authenticate
+      // before writing. No unauthenticated updates or deletes.
+      allow update, delete: if false;
+    }
+
+    // Incremented in the same transaction that creates an application, so it must
+    // be writable by the same unauthenticated path. Never readable in bulk.
+    match /recruitment_counters/{counterId} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if request.resource.data.keys().hasOnly(['count'])
+                            && request.resource.data.count is int
+                            && request.resource.data.count > 0;
+      allow delete: if false;
+    }
+
+    // NOTE: rules for existing collections (newsletter_subscribers, rate_limits)
+    // are intentionally not redefined here. Keep whatever is already published
+    // for them — merge the blocks above into the existing ruleset rather than
+    // replacing it wholesale.
+  }
+}

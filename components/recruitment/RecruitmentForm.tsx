@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { getDomainByKey } from '@/data/recruitmentDomains'
@@ -178,14 +178,12 @@ export function RecruitmentForm() {
 				))}
 			</div>
 
-			<AnimatePresence mode="wait">
-				<motion.div
-					key={step}
-					initial={{ opacity: 0, x: 12 }}
-					animate={{ opacity: 1, x: 0 }}
-					exit={{ opacity: 0, x: -12 }}
-					transition={{ duration: 0.2 }}
-				>
+			<motion.div
+				key={step}
+				initial={{ opacity: 0, x: 12 }}
+				animate={{ opacity: 1, x: 0 }}
+				transition={{ duration: 0.2 }}
+			>
 					{step === 0 && (
 						<BasicInfoStep
 							values={form.basicInfo}
@@ -240,8 +238,7 @@ export function RecruitmentForm() {
 							task={form.task}
 						/>
 					)}
-				</motion.div>
-			</AnimatePresence>
+			</motion.div>
 
 			{submitError && (
 				<p className="mt-6 rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-300">

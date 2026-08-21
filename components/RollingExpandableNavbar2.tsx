@@ -11,6 +11,7 @@ const navItems = [
 	{ label: 'Achievements', href: '#achievements' },
 	{ label: 'Team', href: '#team' },
 	{ label: 'Contact', href: '#contact' },
+	{ label: 'Join Us', href: '/recruitment' },
 ]
 
 export default function ExpandableNavbar() {

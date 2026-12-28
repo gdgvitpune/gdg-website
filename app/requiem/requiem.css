@@ -1,0 +1,159 @@
+/* Everything that only the /requiem page uses. */
+
+@keyframes ctf-rain {
+  from { transform: translateY(-50%); }
+  to { transform: translateY(0); }
+}
+
+/* six pictures of the flag next to each other, each 66 pixels wide */
+@keyframes ctf-flag {
+  to { transform: translateX(-396px); }
+}
+
+@keyframes ctf-jump {
+  0%, 100% { transform: translateY(0); }
+  25% { transform: translate(1px, -3px); }
+  40% { transform: translate(2px, -5px); }
+  60% { transform: translate(2px, -2px); }
+  75% { transform: translate(1px, 0); }
+}
+
+@keyframes ctf-blink {
+  0% { opacity: 1; }
+  60% { opacity: 0; }
+}
+
+/* In this layer the Tailwind classes on an element still win */
+@layer components {
+  .font-cockpit {
+    font-family: var(--font-press-start), 'Press Start 2P', monospace;
+  }
+
+  .font-pixel {
+    font-family: var(--font-pixel-face), monospace;
+  }
+  .font-print {
+    font-family: var(--font-open-sans), sans-serif;
+  }
+  .tiles {
+    height: 18px;
+    background: url('/requiem-tiles.png') left / 2560px 100% repeat-x;
+    image-rendering: pixelated;
+  }
+  .paper {
+    background-color: #fff;
+    background-image:
+      linear-gradient(#ececec 1px, transparent 1px),
+      linear-gradient(90deg, #ececec 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: #111;
+  }
+  .px {
+    --c: #ffde59;
+    --mid: #a08a2c;
+    --edge: #5e5410;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 4px;
+    padding: 9px 18px 12px;
+    background: var(--c);
+    color: #111;
+    font-family: var(--font-pixel-face), monospace;
+    font-size: 25px;
+    line-height: 1;
+    box-shadow:
+      0 -4px 0 var(--edge),
+      -4px 0 0 var(--edge),
+      4px 0 0 var(--edge),
+      0 4px 0 #14140f,
+      inset 0 -4px 0 var(--mid);
+  }
+  .px-blue { --c: #4f6dff; --mid: #3a35c9; --edge: #0d3f63; color: #fff; }
+  .px-red { --c: #ff5160; --mid: #b32a37; --edge: #6d1019; }
+  .px-green { --c: #7ed957; --mid: #4a9a2b; --edge: #23520f; }
+  .px-metal { --c: #698684; --mid: #425759; --edge: #1a251d; color: #fff; }
+  a.px:hover { filter: brightness(1.1); }
+  a.px:active {
+    transform: translateY(4px);
+    box-shadow:
+      0 -4px 0 var(--edge),
+      -4px 0 0 var(--edge),
+      4px 0 0 var(--edge),
+      inset 0 4px 0 var(--mid);
+  }
+
+  /* ---- The cockpit from the intro, in CSS: metal plates and the monitor ---- */
+  .plate {
+    position: relative;
+    background: #425759;
+    border: 4px solid;
+    border-color: #698684 #283438 #1a251d #617575;
+    outline: 4px solid #0c1210;
+    color: #fff;
+  }
+  .plate::before,
+  .plate::after {
+    content: '';
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    width: 6px;
+    pointer-events: none;
+    background:
+      linear-gradient(#1a251d, #1a251d) top / 6px 6px no-repeat,
+      linear-gradient(#1a251d, #1a251d) bottom / 6px 6px no-repeat;
+  }
+  .plate::before { left: 8px; }
+  .plate::after { right: 8px; }
+  .monitor {
+    background: #6c7e72;
+    border: 4px solid;
+    border-color: #98ac97 #4c5c50 #3a473d #98ac97;
+    outline: 4px solid #0c1210;
+    padding: 18px;
+  }
+  .monitor-screen {
+    position: relative;
+    background: #101a13;
+    border: 6px solid #080d0a;
+    box-shadow: 0 0 0 4px #405147;
+    color: #cfe3cd;
+  }
+  .monitor-screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(transparent 50%, rgba(0, 0, 0, 0.22) 50%);
+    background-size: 100% 4px;
+  }
+
+  /* The scene: code rain, the waving flag and the race to it */
+  .ctf-rain {
+    height: max-content;
+    color: #2d4a35;
+    font-size: 9px;
+    line-height: 2.4;
+    white-space: pre;
+    animation: ctf-rain linear infinite;
+  }
+  .ctf-flag { animation: ctf-flag 0.9s steps(6) infinite; }
+  .ctf-jump { animation: ctf-jump 1.8s step-end infinite; }
+  .ctf-late { animation-delay: -0.8s; }
+  .ctf-cursor {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-left: 0.8em;
+    vertical-align: -0.1em;
+    background: #ee8a3c;
+    animation: ctf-blink 1s step-end infinite;
+  }
+  .ctf-scene[data-live='false'] * { animation-play-state: paused; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ctf-scene * { animation: none !important; }
+}
